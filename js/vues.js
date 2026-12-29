@@ -30,7 +30,7 @@ Vues.accueil = (cont) => {
   poser(cont, h('div', { class: 'pile large entre' },
     h('div', { class: 'pile' },
       h('h1', { class: 'cursif', style: { fontSize: '40px', lineHeight: '1.3' } }, 'Causerie'),
-      h('p', { class: 'ja' }, '毎日フランス語を声に出して、話す力を B2 から C1 へ上げるための練習帳である。覚えた表現を思い出してから新しい表現を入れ、最後に同じ話を時間を縮めて三回話す。'),
+      h('p', { class: 'ja' }, '毎日フランス語を声に出して、話す力を B2 から C1 へ上げるための練習帳である。覚えた表現を思い出してから新しい表現を入れ、最後にお題について話す。話す練習は四つの段に分かれ、見本の4文を読むところから始める。'),
       h('p', { class: 'ja' }, (IA.relais() ? '話した内容は、依頼文を Claude などに貼って添削してもらう。選んだ直しは次の日からの復習に回る。' : '話した内容は Claude が添削し、選んだ直しは次の日からの復習に回る。') + '復習では、答えを見る前に声に出して思い出す。すぐに出てこなかった表現ほど、思い出せたときに長く残る。')),
     h('div', { class: 'carte pile large' },
       h('div', { class: 'pile serre' }, h('p', { class: 'sous-titre' }, 'いつ、どこでやるか'),
@@ -64,7 +64,7 @@ Vues.aujourdhui = (cont) => {
   const fait = !!(jour && jour.fin);
   const plan = Parcours.planDuJour();
   const memo = Parcours.lireMemo().enCours;
-  const reprise = memo && memo.iso === plan.iso && memo.j === plan.jour && memo.idx > 0 && !fait ? memo : null;
+  const reprise = memo && memo.iso === plan.iso && memo.j === plan.jour && !!memo.bas === plan.bas && memo.idx > 0 && !fait ? memo : null;
   const sem = Parcours.semaineEnCours();
   const dus = Parcours.aRevoir().length;
   const ecart = Parcours.ecart();
@@ -111,6 +111,7 @@ Vues.aujourdhui = (cont) => {
     feuille = h('div', { class: 'feuille pile' },
       teteSemaine,
       liste(plan, reprise),
+      Palier.vue(() => App.dessiner()),
       h('div', { class: 'rangee' },
         h('button', { class: 'btn rouge gros', type: 'button', onclick: () => lancer(P.format) }, reprise && reprise.format === P.format ? '続きから始める' : '今日の練習を始める'),
         P.format !== 'court' ? h('button', { class: 'btn texte', type: 'button', onclick: () => lancer('court') }, '短めにする') : null,
@@ -178,7 +179,8 @@ Vues.libre = (cont) => {
       const sujet = { id: 'ia-' + idCourt(r.titre), type: 'b2', niv: niv.toUpperCase(), titre: r.titre, theme: r.theme || '', declencheur: r.declencheur || '', question: r.question || '', pour: r.pour || [], contre: r.contre || [], exemples: [], jury: r.jury || [], lexique: r.lexique || [] };
       un({ type: 'parole', nom: 'お題で話す', mode: 'nouveau', sujet, tours: [120, 90, 60], prep: 60, questions: 1, cibles: [] });
     });
-    poser(cont, h('div', { class: 'pile entre' }, tete('お題で話す', '準備してから、同じ話を2分、1分半、1分と縮めて三回話す。'),
+    poser(cont, h('div', { class: 'pile entre' }, tete('お題で話す', 'お題を選ぶと、いまの段で始まる。'),
+      Palier.vue(),
       groupeChoix([['b2', 'B2 の形式'], ['c1', 'C1 の形式']], niv, (x) => { niv = x; dessiner(); }),
       IA.dispo() ? h('div', { class: 'rangee' }, creer, avis) : null, zone));
     dessiner();
@@ -319,7 +321,7 @@ Vues.suivi = (cont) => {
   const cle = T2.some((t) => t.mlr) ? 'mlr' : 'dpm';
   const pts = T2.filter((t) => t[cle]).map((t) => ({ k: t.date, v: t[cle] })).slice(-30);
   const unite = cle === 'mlr' ? '語' : '語/分';
-  let courbe = h('p', { class: 'note' }, '測定を2回すると、ここに推移が出る。6回に一度、今日の練習に入る。');
+  let courbe = h('p', { class: 'note' }, '測定を2回すると、ここに推移が出る。本番が4段目に上がると、6回に一度、今日の練習に入る。');
   if (pts.length >= 2) {
     const W = 600, H = 120, mx = 8, my = 14;
     const min = Math.min(...pts.map((p) => p.v)) * 0.9, max = Math.max(...pts.map((p) => p.v)) * 1.1;
@@ -373,6 +375,7 @@ Vues.reglages = (cont) => {
     titrePage('設定'),
     h('div', { class: 'carte pile large' },
       ligne('一回の長さ', groupeChoix(Object.keys(DUREES).map((k) => [k, `${Parcours.FORMATS[k].nom}（${DUREES[k]}）`]), P.format, (v) => Store.majProfil({ format: v }))),
+      ligne('本番の段', Palier.vue(null, false)),
       ligne('一日に入れる新しい表現', groupeChoix([[2, '2つ'], [3, '3つ'], [4, '4つ']], P.nouveaux, (v) => Store.majProfil({ nouveaux: v })), '増やすと、数日後から復習の枚数も増える。'),
       ligne('週に何日やるか', groupeChoix([[3, '3日'], [5, '5日'], [7, '毎日']], P.objectif, (v) => Store.majProfil({ objectif: v }))),
       ligne('お題の形式', groupeChoix([['B2', 'B2 から'], ['C1', 'C1 を中心に']], P.niveau, (v) => Store.majProfil({ niveau: v }))),

@@ -27,7 +27,7 @@ const Seance = (() => {
       if (libre) return finLibre(res || {});
       if (mini) { Store.majJour({ mini: true }); return fermer('aujourdhui'); }
       if (ctx.idx >= plan.etapes.length) return fermer('aujourdhui');
-      Parcours.ecrireMemo({ enCours: { iso: plan.iso, j: plan.jour, format: plan.format, idx: ctx.idx } });
+      Parcours.ecrireMemo({ enCours: { iso: plan.iso, j: plan.jour, format: plan.format, idx: ctx.idx, bas: !!plan.bas } });
       montrer();
     };
 

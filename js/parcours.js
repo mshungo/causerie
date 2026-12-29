@@ -160,6 +160,7 @@ const Parcours = (() => {
    *   3 お題Bについて Claude と討論する → 言い方の型
    *   4 文化の文章に重ねて言う → その話題で話す
    *   5 新しい話題で伸びを測る → お題Aをもう一度だけ話す → 発音
+   * 本番の段が4に上がるまでは、対話・測定・文化の話題を出さず、お題 A A B B C A を4文で言う。
    */
   function planDuJour(format = Store.profil.format, iso = jourISO()) {
     const F = FORMATS[format] || FORMATS.normal;
@@ -203,7 +204,16 @@ const Parcours = (() => {
         secours: { mode: 'reprise', tours: [F.tours[Math.min(1, F.tours.length - 1)]], prep: 30, questions: Math.max(2, F.questions + 1) } });
     };
 
-    if (k === 0) nouveau('A');
+    if (Palier.bas) {
+      const slot = 'AABBCA'[k];
+      const ancien = k % 2 ? D.sujets.find((s) => s.id === memo['sujet' + slot]) : null;      // 1・3・5 は前のお題をもう一度
+      const trois = ancien ? [ancien] : choisir(D.sujets, (q) => q.id, rnd, 3, (q) => q.type === (Store.profil.niveau === 'C1' && slot === 'A' ? 'c1' : 'b2'));
+      etapes.push({ type: 'parole', nom: '本番', mode: 'nouveau', slot, sujetId: trois[0].id, choix: ancien ? null : trois.map((x) => x.id), tours: F.tours, prep: F.prep, questions: F.questions,
+        quoi: ancien ? `もう一度：${ancien.titre}` : Palier.ici.quoi });
+      if (k === 1 || k === 5) { const p = pointPhon(rnd); oreille(p && { genre: 'phon', quoi: `発音：${p.titre}`, phonId: p.id }); }
+      else if (k === 3) { const [hh] = choisir(D.hassou, (x) => x.id, rnd, 1, (x) => x.partie !== 'mot'); oreille(hh && { genre: 'hassou', quoi: `言い方の型：${hh.titre}`, hassouId: hh.id }); }
+      else { const [t] = choisir(D.textes, (x) => x.id, rnd, 1); oreille(t && { genre: 'texte', quoi: `${t.titre} に重ねて言う`, texteId: t.id }); }
+    } else if (k === 0) nouveau('A');
     else if (k === 1) { echange('A', 'jury'); const p = pointPhon(rnd); oreille(p && { genre: 'phon', quoi: `発音：${p.titre}`, phonId: p.id }); }
     else if (k === 2) nouveau('B');
     else if (k === 3) {
@@ -225,7 +235,7 @@ const Parcours = (() => {
     }
     etapes.forEach((e) => { if (e.type === 'parole' || e.type === 'dialogue') e.cibles = nv.map((x) => x.id); });
     etapes.push({ type: 'bilan', nom: 'ふり返り', quoi: '直しを選んで、次回につなぐ' });
-    return { iso, format, jour: j, k, semaine: sem, numSemaine: numSemaine(j), etapes, trop };
+    return { iso, format, jour: j, k, semaine: sem, numSemaine: numSemaine(j), etapes, trop, bas: Palier.bas };
   }
 
   /** 2分だけの日：期日が来たカードを6枚 */
@@ -246,6 +256,7 @@ const Parcours = (() => {
   /** 次の回に何をするかを一行で */
   function apercu(j) {
     const k = j % 6; const sem = semaineDe(j);
+    if (Palier.bas) return `${k % 2 ? '前のお題をもう一度使い' : '新しいお題を選び'}、${Palier.ici.quoi}。今週の型は「${sem.titre}」。`;
     const avec = IA.relais() ? ['同じお題をもう一度話し、質問に答える', '同じお題をもう一度話し、反論に答える'] : ['同じお題で Claude の質問に答える', '同じお題で Claude と討論する'];
     const quoi = ['新しいお題で三回話す', avec[0], '新しいお題で三回話す', avec[1], '文化の文章に重ねて言い、その話題で話す', '新しい話題で伸びを測る'][k];
     return `${quoi}。今週の型は「${sem.titre}」。`;

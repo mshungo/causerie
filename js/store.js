@@ -26,6 +26,8 @@ const Store = (() => {
         retourJa: false,     // 添削の説明を日本語にするか
         corrigerEnDirect: true, // 対話の途中で、相手が言い直しを求めるか
         objectif: 5,         // 週に何日やるか
+        palier: 1,           // 本番の段（1 読む、2 はめる、3 自分で言う、4 三回話す）
+        palierOk: 0,         // いまの段で「言えた」回数
         jourParcours: 0,     // 進んだ日数（通しの練習を終えるごとに一つ進む）
         faits: {},           // お題・文章・発音の項目を使った日 {id: jourNum}
         cando: {},           // できること一覧の自己評価

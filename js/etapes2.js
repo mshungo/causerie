@@ -5,14 +5,20 @@
 /**
  * zone の中に、残り時間・声の大きさ・聞きとった文を出して、話すのをとる。
  * 必ずクリックの中から呼ぶ。時間が来るか「話し終えた」を押すと surFin(結果) を呼ぶ。
+ * aides（文の出だしの列）があれば「出てこない」のボタンを出し、押すたびに次の一つを見せる。
  */
-function prise(zone, { sec, cibles = [], libelleFin = '話し終えた', surFin }) {
+function prise(zone, { sec, cibles = [], libelleFin = '話し終えた', aides = [], surFin }) {
   const tps = h('div', { class: 'minuteur' }, fmtDuree(sec));
   const barre = h('i'); const niv = h('i');
   const direct = h('div', { class: 'direct' });
   const puces = cibles.map((e) => ({ e, el: h('span', { class: 'puce gris fr-puce' }, e.fr) }));
   const avis = h('p', { class: 'note' });
   const fin = h('button', { class: 'btn rouge', type: 'button' }, libelleFin);
+  const zoneAides = h('div', { class: 'pile serre' }); let vues = 0;
+  const aide = aides.length ? h('button', { class: 'btn calme', type: 'button', onclick: () => {
+    ajouter(zoneAides, h('p', { class: 'fr moyen' }, aides[vues++]));
+    if (vues >= aides.length) aide.remove();
+  } }, '出てこない') : null;
   let clos = false;
 
   const cap = Son.capter({
@@ -43,7 +49,7 @@ function prise(zone, { sec, cibles = [], libelleFin = '話し終えた', surFin 
     tps, h('div', { class: 'jauge' }, barre),
     Son.peutEnregistrer() && Store.profil.enregistrer ? h('div', { class: 'niveau-son' }, niv) : null,
     puces.length ? h('div', { class: 'rangee' }, puces.map((p) => p.el)) : null,
-    direct, avis, h('div', { class: 'rangee fin' }, fin)));
+    zoneAides, direct, avis, h('div', { class: 'rangee fin' }, aide, fin)));
   return { terminer, abandonner() { clos = true; chrono.stop(); cap.arreter(); } };
 }
 
@@ -175,8 +181,10 @@ Etapes.parole = (cont, et, ctx) => {
       return;
     }
   }
+  if (Palier.bas && avisDe(et)) return Etapes.echelle(cont, et, ctx);
   const m = matiereDe(et);
   if (!m) return ctx.suivant({});
+  const descendre = avisDe(et) ? () => { Son.taire(); Palier.mettre(3); Etapes.echelle(cont, et, ctx); } : null;
   const cibles = (et.cibles || []).map(Donnees.expr).filter(Boolean);
   const E = { tours: [], retour: null, panier: [], reponses: [] };
   const reprise = et.mode === 'reprise';
@@ -201,12 +209,12 @@ Etapes.parole = (cont, et, ctx) => {
       tete(h('span', { class: 'note' }, '準備　', tps)),
       sujetBloc(!reprise),
       reprise ? h('p', { class: 'ja' }, '前に話したお題。メモを見ずに、組み立てを思い出してから一度だけ話す。') : null,
-      m.pistes.length ? h('details', { class: 'plie' }, h('summary', null, '手がかりを見る'),
+      m.pistes.length ? h('details', { class: 'plie', open: true }, h('summary', null, '手がかり'),
         h('div', { class: 'pile serre' }, m.pistes.map((p) => h('div', null, h('span', { class: m.docs ? 'fr fin' : 'etiquette', style: m.docs ? { fontWeight: '600' } : null }, p.nom), h('ul', { class: 'fr fin', style: { margin: '0', paddingLeft: '20px' } }, p.items.map((i) => h('li', null, i))))))) : null,
       lexiqueVue(m.lexique),
       ciblesVue(cibles),
       defi ? h('div', { class: 'pile serre' }, h('span', { class: 'etiquette' }, '前回からの課題'), h('p', { class: 'fr fin' }, defi)) : null,
-      h('div', { class: 'rangee fin' }, aller));
+      h('div', { class: 'rangee fin' }, descendre ? h('button', { class: 'btn texte', type: 'button', onclick: () => { chrono.stop(); descendre(); } }, '段を下げる') : null, aller));
     aller.addEventListener('click', () => { chrono.stop(); tour(0, feuille); });
     poser(cont, feuille);
   }
@@ -218,7 +226,7 @@ Etapes.parole = (cont, et, ctx) => {
       h('p', { class: 'fr moyen' }, m.question),
       E.retour && E.retour.defi && i > 0 ? h('div', { class: 'reponse' }, h('p', { class: 'fr fin' }, E.retour.defi)) : null,
       zone);
-    prise(zone, { sec: et.tours[i], cibles, surFin: (res) => apres(i, res, feuille) });
+    prise(zone, { sec: et.tours[i], cibles, aides: AMORCES, surFin: (res) => apres(i, res, feuille) });
     window.scrollTo(0, 0);
   }
 
@@ -276,6 +284,7 @@ Etapes.parole = (cont, et, ctx) => {
       if (i === 0 && !E.retour) {
         ajouter(zoneRetour, h('p', { class: 'note' }, !res.texte ? (res.url ? '録音を聞いて、言いよどんだ所を一つ決めてから言い直す。' : '言いよどんだ所を一つ決めてから言い直す。')
           : res.mots < 15 ? '聞きとれた語が少なく、添削に回せなかった。' : (IA.message || '')));
+        if (descendre && res.texte && res.mots < 15) ajouter(zoneRetour, h('div', { class: 'rangee' }, h('button', { class: 'btn calme mini', type: 'button', onclick: descendre }, '段を下げて言う')));
       }
     }
     window.scrollTo(0, 0);
