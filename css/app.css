@@ -1,0 +1,268 @@
+/* Causerie
+   紙面の考え方：フランスの学習帳（セイエス罫）。うすい青紫の罫と赤い欄外線を、練習の「用紙」にだけ使う。
+   ほかの画面は罫を使わず、白い紙とインクの青で静かに組む。赤は、その画面でいちばん押してほしい一つにだけ使う。 */
+:root {
+  --papier: #f8f9fc;
+  --feuille: #ffffff;
+  --encre: #1b2240;        /* 本文：青みのある黒 */
+  --encre-2: #5d6482;      /* 補足 */
+  --bleu: #2438a8;         /* 万年筆の青：押せるもの */
+  --bleu-pale: #e9ecfb;
+  --ligne: #dfe2f4;        /* 細い罫 */
+  --ligne-forte: #c3c8ea;  /* 太い罫 */
+  --marge: #d9483b;        /* 欄外線の赤：主役のボタンと訂正 */
+  --marge-pale: #fbe9e6;
+  --vert: #1f7a58;         /* できた */
+  --vert-pale: #e2f3ec;
+  --ambre: #a86a00;
+  --ombre: 0 1px 2px rgba(27, 34, 64, .06), 0 8px 24px rgba(27, 34, 64, .06);
+  --cursif: "Playwrite FR Moderne", "Segoe Script", "Bradley Hand", cursive;
+  --serif: "Source Serif 4", "Iowan Old Style", "Times New Roman", serif;
+  --sans: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --r: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papier: #121a18; --feuille: #18221f; --encre: #e8ece6; --encre-2: #9aa79f;
+    --bleu: #a9b8ff; --bleu-pale: #232d4a; --ligne: #233029; --ligne-forte: #2f4038;
+    --marge: #ff8d7e; --marge-pale: #3a211e; --vert: #7fd1ad; --vert-pale: #1b3329; --ambre: #e3b35a;
+    --ombre: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papier: #121a18; --feuille: #18221f; --encre: #e8ece6; --encre-2: #9aa79f;
+  --bleu: #a9b8ff; --bleu-pale: #232d4a; --ligne: #233029; --ligne-forte: #2f4038;
+  --marge: #ff8d7e; --marge-pale: #3a211e; --vert: #7fd1ad; --vert-pale: #1b3329; --ambre: #e3b35a;
+  --ombre: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--papier); color: var(--encre);
+  font: 400 16px/1.7 var(--sans); -webkit-text-size-adjust: 100%;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- 骨組み ---------- */
+#app { min-height: 100%; display: flex; flex-direction: column; }
+.bandeau {
+  display: flex; align-items: center; gap: 16px; padding: 10px 20px;
+  border-bottom: 1px solid var(--ligne); background: var(--feuille); position: sticky; top: 0; z-index: 5;
+}
+.marque { font: 400 22px/1.2 var(--cursif); color: var(--bleu); text-decoration: none; padding-top: 4px; }
+.onglets { display: flex; gap: 4px; margin-left: auto; }
+.onglets a {
+  padding: 6px 12px; border-radius: 8px; color: var(--encre-2); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap;
+}
+.onglets a:hover { color: var(--encre); background: var(--bleu-pale); }
+.onglets a[aria-current="page"] { color: var(--bleu); background: var(--bleu-pale); }
+main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 24px 16px 96px; }
+@media (max-width: 620px) {
+  .bandeau { padding: 8px 16px; }
+  .onglets {
+    position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--feuille); border-top: 1px solid var(--ligne); justify-content: space-around; z-index: 6;
+  }
+  .onglets a { padding: 8px 6px; font-size: 13px; }
+}
+
+.pile { display: flex; flex-direction: column; gap: 16px; }
+.pile.serre { gap: 8px; }
+.pile.large { gap: 28px; }
+.rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rangee.fin { justify-content: flex-end; }
+.rangee.entre { justify-content: space-between; }
+.pousse { margin-left: auto; }
+.note { color: var(--encre-2); font-size: 14px; line-height: 1.6; }
+.petit { font-size: 13px; }
+.titre { font-size: 20px; font-weight: 700; line-height: 1.4; }
+.sous-titre { font-size: 15px; font-weight: 700; color: var(--encre-2); letter-spacing: .02em; }
+.cursif { font-family: var(--cursif); font-weight: 400; color: var(--bleu); }
+
+/* ---------- 用紙（練習の紙面） ---------- */
+.feuille {
+  position: relative; background-color: var(--feuille); border-radius: var(--r); box-shadow: var(--ombre);
+  padding: 32px 28px 32px 76px; overflow: hidden;
+  background-image: linear-gradient(to right, transparent 55px, var(--marge) 55px, var(--marge) 56px, transparent 56px);
+}
+@media (max-width: 620px) {
+  .feuille { padding: 24px 16px 24px 36px; background-image: linear-gradient(to right, transparent 19px, var(--marge) 19px, var(--marge) 20px, transparent 20px); }
+}
+/* 罫はフランス語の文の下にだけ引く。行の高さに合わせるので、文字がいつも罫の上に乗る。 */
+.feuille .fr {
+  --lh: 32px; --dec: -6px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), var(--ligne-forte) calc(var(--lh) - 1px) var(--lh));
+  background-position: 0 var(--dec);
+}
+.feuille .fr.grand { --lh: 40px; --dec: -7px; }
+.feuille .fr.fin { --lh: 28px; --dec: -6px; }
+.feuille .bulle.fr, .feuille .champ.fr, .feuille .puce .fr { background-image: none; }
+.carte { background: var(--feuille); border: 1px solid var(--ligne); border-radius: var(--r); padding: 20px; }
+.carte.plat { box-shadow: none; }
+
+/* フランス語の文は明朝系で、罫の上に乗せる */
+.fr { font-family: var(--serif); font-size: 19px; line-height: 32px; }
+.fr.grand { font-size: 28px; line-height: 40px; font-weight: 600; text-wrap: balance; }
+.fr.moyen { font-size: 22px; line-height: 32px; font-weight: 600; }
+.fr.fin { font-size: 17px; line-height: 28px; }
+.ja { font-size: 15px; line-height: 1.7; }
+.ja.grand { font-size: 22px; line-height: 1.6; font-weight: 700; text-wrap: balance; }
+.etiquette { font-size: 12px; font-weight: 700; color: var(--encre-2); letter-spacing: .06em; }
+
+/* ---------- 押すもの ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px;
+  border: 1.5px solid var(--bleu); border-radius: 999px; background: var(--bleu); color: var(--feuille);
+  font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; transition: transform .08s ease, opacity .15s ease;
+}
+.btn:hover { opacity: .9; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .4; cursor: default; }
+.btn.calme { background: transparent; color: var(--bleu); }
+.btn.calme:hover { background: var(--bleu-pale); opacity: 1; }
+.btn.rouge { background: var(--marge); border-color: var(--marge); color: #fff; }
+:root[data-theme="dark"] .btn.rouge { color: #2a0f0b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.rouge { color: #2a0f0b; } }
+.btn.gros { min-height: 56px; padding: 12px 28px; font-size: 17px; }
+.btn.mini { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+.btn.texte { border-color: transparent; background: transparent; color: var(--bleu); padding-left: 6px; padding-right: 6px; text-decoration: underline; text-underline-offset: 3px; }
+.btn.plein { width: 100%; }
+.notes4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.notes4 .btn { padding: 8px 4px; border-radius: 12px; }
+@media (max-width: 480px) { .notes4 { grid-template-columns: repeat(2, 1fr); } }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix button {
+  min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--ligne-forte); border-radius: 999px; background: var(--feuille); cursor: pointer; font-size: 14px; font-weight: 500;
+}
+.choix button[aria-pressed="true"] { border-color: var(--bleu); background: var(--bleu-pale); color: var(--bleu); font-weight: 700; }
+.champ { width: 100%; padding: 10px 12px; border: 1.5px solid var(--ligne-forte); border-radius: 8px; background: var(--feuille); }
+.champ:focus { border-color: var(--bleu); outline: none; }
+textarea.champ { min-height: 88px; resize: vertical; line-height: 1.6; }
+label.ligne { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
+
+.puce {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; line-height: 1.7;
+  background: var(--bleu-pale); color: var(--bleu); font-weight: 500;
+}
+.puce.fr-puce { font-family: var(--serif); font-size: 15px; }
+.pile > .puce { justify-self: start; align-self: flex-start; width: fit-content; }
+.puce.ok { background: var(--vert-pale); color: var(--vert); }
+.puce.gris { background: transparent; border: 1px solid var(--ligne-forte); color: var(--encre-2); }
+.puce.rouge { background: var(--marge-pale); color: var(--marge); }
+
+/* ---------- 進み具合 ---------- */
+.fil { display: flex; gap: 4px; }
+.fil span { flex: 1; height: 4px; border-radius: 2px; background: var(--ligne-forte); }
+.fil span.fait { background: var(--bleu); }
+.fil span.ici { background: var(--marge); }
+.jauge { height: 6px; border-radius: 3px; background: var(--ligne); overflow: hidden; }
+.jauge > i { display: block; height: 100%; width: 0; background: var(--bleu); transition: width .1s linear; }
+.jauge.rouge > i { background: var(--marge); }
+.minuteur { font: 600 64px/1 var(--serif); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.minuteur.fin { color: var(--marge); }
+@media (max-width: 480px) { .minuteur { font-size: 52px; } }
+.niveau-son { height: 8px; border-radius: 4px; background: var(--ligne); overflow: hidden; }
+.niveau-son > i { display: block; height: 100%; width: 0; background: var(--vert); transition: width .05s linear; }
+.direct { min-height: 56px; max-height: 96px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; color: var(--encre-2); font-family: var(--serif); font-size: 16px; line-height: 28px; }
+
+/* 週の印：やった日は青いインクの丸、今日は赤い輪 */
+.semaine { display: flex; gap: 10px; align-items: flex-end; }
+.semaine div { display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--encre-2); }
+.semaine i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ligne-forte); display: block; }
+.semaine i.fait { background: var(--bleu); border-color: var(--bleu); }
+.semaine i.mini { background: var(--bleu-pale); border-color: var(--bleu); }
+.semaine i.auj { box-shadow: 0 0 0 3px var(--feuille), 0 0 0 4.5px var(--marge); }
+
+/* ---------- 練習の部品 ---------- */
+.etapes-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.etapes-liste li { display: flex; align-items: baseline; gap: 12px; min-height: 36px; line-height: 36px; font-size: 15px; border-bottom: 1px solid var(--ligne); }
+.etapes-liste li:first-child { border-top: 1px solid var(--ligne); }
+.etapes-liste li b { font-weight: 700; min-width: 6.5em; }
+.etapes-liste li span { color: var(--encre-2); font-size: 14px; }
+.etapes-liste li.fait b, .etapes-liste li.fait span { color: var(--encre-2); text-decoration: line-through; text-decoration-color: var(--bleu); }
+.etapes-liste li.ici b { color: var(--marge); }
+
+.reponse { border-left: 3px solid var(--bleu); padding-left: 14px; }
+.correction { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px dashed var(--ligne-forte); }
+.correction:last-child { border-bottom: 0; }
+.correction .dit { font-family: var(--serif); color: var(--encre-2); text-decoration: line-through; text-decoration-color: var(--marge); }
+.correction .mieux { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--bleu); }
+.correction .pourquoi { font-size: 14px; color: var(--encre-2); }
+.correction label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.correction input[type="checkbox"] { margin-top: 8px; width: 18px; height: 18px; accent-color: var(--bleu); }
+
+.mesures { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
+.mesures div { display: grid; gap: 0; }
+.mesures.six { grid-template-columns: repeat(3, 1fr); }
+.mesures b { font: 600 30px/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.mesures span { font-size: 12px; color: var(--encre-2); }
+.mesures b small { font-size: 14px; font-weight: 400; color: var(--encre-2); margin-left: 2px; }
+.mesures .haut b { color: var(--vert); }
+
+.paires { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.paires div { display: flex; gap: 6px; }
+.paires button { flex: 1; min-height: 40px; border: 1.5px solid var(--ligne-forte); border-radius: 8px; background: var(--feuille); font-family: var(--serif); font-size: 17px; cursor: pointer; }
+.paires button:hover { border-color: var(--bleu); }
+.paires button.juste { border-color: var(--vert); background: var(--vert-pale); }
+.paires button.faux { border-color: var(--marge); background: var(--marge-pale); }
+
+.bulle { max-width: 86%; padding: 10px 14px; border-radius: 14px; font-family: var(--serif); font-size: 18px; line-height: 28px; }
+.bulle.lui { background: var(--bleu-pale); align-self: flex-start; border-bottom-left-radius: 4px; }
+.bulle.moi { background: var(--feuille); border: 1.5px solid var(--ligne-forte); align-self: flex-end; border-bottom-right-radius: 4px; }
+.fil-dialogue { display: flex; flex-direction: column; gap: 10px; }
+
+.liste-expr { display: grid; gap: 0; }
+.liste-expr details { border-bottom: 1px solid var(--ligne); }
+.liste-expr summary { display: flex; gap: 12px; align-items: baseline; padding: 10px 2px; cursor: pointer; list-style: none; }
+.liste-expr summary::-webkit-details-marker { display: none; }
+.liste-expr summary .fr { font-size: 18px; line-height: 28px; flex: 1; }
+.liste-expr summary .ja { color: var(--encre-2); font-size: 14px; flex: 1; }
+.liste-expr .dedans { padding: 0 2px 14px; display: grid; gap: 8px; }
+.etat-point { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ligne-forte); flex: none; align-self: center; }
+.etat-point.appris { background: var(--bleu-pale); border-color: var(--bleu); }
+.etat-point.acquis { background: var(--bleu); border-color: var(--bleu); }
+
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.tuile { display: grid; gap: 4px; padding: 16px; text-align: left; border: 1.5px solid var(--ligne-forte); border-radius: var(--r); background: var(--feuille); cursor: pointer; }
+.tuile:hover { border-color: var(--bleu); }
+.tuile b { font-size: 16px; }
+.tuile span { font-size: 13px; color: var(--encre-2); line-height: 1.6; }
+
+.calendrier { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 14px); gap: 3px; justify-content: start; overflow-x: auto; padding-bottom: 4px; }
+.calendrier i { width: 14px; height: 14px; border-radius: 3px; background: var(--ligne); display: block; }
+.calendrier i.n1 { background: color-mix(in srgb, var(--bleu) 30%, var(--ligne)); }
+.calendrier i.n2 { background: color-mix(in srgb, var(--bleu) 60%, var(--ligne)); }
+.calendrier i.n3 { background: var(--bleu); }
+.calendrier i.vide { background: transparent; }
+svg.courbe { width: 100%; height: 120px; display: block; }
+svg.courbe .axe { stroke: var(--ligne-forte); stroke-width: 1; }
+svg.courbe .trait { fill: none; stroke: var(--bleu); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg.courbe .aire { fill: var(--bleu-pale); }
+svg.courbe .point { fill: var(--marge); }
+svg.courbe text { fill: var(--encre-2); font: 11px var(--sans); }
+
+.avis { padding: 10px 14px; border-radius: 8px; background: var(--bleu-pale); color: var(--encre); font-size: 14px; line-height: 1.6; }
+.avis.rouge { background: var(--marge-pale); }
+.sep { border: 0; border-top: 1px solid var(--ligne); margin: 0; }
+audio { width: 100%; height: 36px; }
+details.plie > summary { cursor: pointer; color: var(--bleu); font-size: 14px; font-weight: 700; list-style: none; }
+details.plie > summary::-webkit-details-marker { display: none; }
+details.plie[open] > summary { margin-bottom: 8px; }
+table.simple { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.simple td, table.simple th { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+table.simple th { color: var(--encre-2); font-weight: 700; white-space: nowrap; }
+
+@keyframes apparait { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.entre { animation: apparait .25s ease both; }
+@media (prefers-reduced-motion: reduce) { .entre { animation: none; } .jauge > i, .niveau-son > i { transition: none; } }
+
+/* 練習の最中は、画面の切りかえを隠す */
+body.en-seance .onglets { display: none; }
